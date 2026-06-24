@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<!-- saved from url=(0059)file:///C:/Users/Kaizen/Downloads/calculadora_altum_v7.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALTUM — Calculadora de deducción IRPF</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #F5F3EC; color: #1E2550; }
+
+/* HEADER */
+.hd { background: #1E2550; padding: 22px 28px; position: relative; overflow: hidden; }
+.hd svg { position: absolute; right: 0; top: 0; height: 100%; width: 45%; opacity: .09; pointer-events:none; }
+.hd-logo { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; position: relative; }
+.hd-star { color: #C4873A; font-size: 20px; }
+.hd-name { color: #fff; font-size: 17px; font-weight: 300; letter-spacing: 2.5px; }
+.hd-grp  { color: rgba(255,255,255,.3); font-size: 10px; letter-spacing: 2px; align-self: flex-end; margin-bottom: 1px; }
+.hd-title{ color: #fff; font-size: 20px; font-weight: 600; position: relative; margin-bottom: 3px; }
+.hd-sub  { color: #D4A060; font-size: 12px; position: relative; }
+
+/* STRIP */
+.strip { background: #C4873A; padding: 9px 24px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.sn { background: rgba(255,255,255,.25); border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.st { color: #fff; font-size: 12px; }
+.sa { color: rgba(255,255,255,.45); margin: 0 5px; }
+
+/* MAIN */
+.main { max-width: 580px; margin: 0 auto; padding: 22px 16px 48px; }
+
+/* CARD */
+.card { background: #fff; border-radius: 10px; padding: 20px 22px; margin-bottom: 14px; border: 1px solid #D8D5C8; }
+.card-lbl { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+
+/* INPUT */
+.inp-wrap { position: relative; margin-bottom: 12px; }
+.inp-wrap input {
+  width: 100%; padding: 13px 46px 13px 18px;
+  font-size: 26px; font-weight: 700; color: #1E2550;
+  border: 2px solid #D8D5C8; border-radius: 8px;
+  background: #F9F8F5; outline: none; transition: border .2s;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+.inp-wrap input:focus { border-color: #C4873A; background: #fff; }
+.inp-eur { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; color: #bbb; }
+.inp-hint { font-size: 11px; color: #aaa; text-align: center; margin-bottom: 14px; }
+.qrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.qbtn { padding: 5px 13px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #D8D5C8; background: #F5F3EC; color: #1E2550; transition: all .15s; }
+.qbtn:hover, .qbtn.on { background: #1E2550; color: #fff; border-color: #1E2550; }
+
+/* RESULT BOX */
+.rbox { background: #1E2550; border-radius: 10px; padding: 22px; margin-bottom: 14px; border-top: 4px solid #C4873A; }
+.rbox-title { color: rgba(255,255,255,.45); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.rgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.ri { background: rgba(255,255,255,.08); border-radius: 8px; padding: 16px 12px; text-align: center; }
+.ri-lbl { font-size: 10px; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 8px; line-height: 1.4; }
+.ri-val { font-size: 26px; font-weight: 700; line-height: 1; }
+.ri-sub { font-size: 10px; color: rgba(255,255,255,.3); margin-top: 6px; }
+.rbar { background: rgba(196,135,58,.15); border-left: 3px solid #C4873A; border-radius: 6px; padding: 11px 14px; font-size: 13px; color: #D4A060; line-height: 1.6; }
+.rbar b { color: #fff; }
+.rwarn { background: rgba(110,231,160,.1); border: 1px solid rgba(110,231,160,.25); border-radius: 6px; padding: 9px 13px; font-size: 11px; color: #6EE7A0; margin-top: 9px; display:none; }
+
+
+/* BREAKDOWN TABLE */
+.breakdown { width:100%; border-collapse:collapse; }
+.breakdown thead tr { background:#1E2550; }
+.breakdown thead th { padding:9px 16px; color:#fff; font-size:11px; font-weight:700; letter-spacing:.5px; }
+.breakdown tbody tr { border-bottom:1px solid #EAE7DC; }
+.breakdown tbody tr.highlight { background:#FEF5E5 !important; }
+.breakdown tbody tr:nth-child(even) { background:#F9F8F5; }
+.breakdown tbody td { padding:10px 16px; font-size:13px; color:#4A5275; }
+.breakdown tbody td:not(:first-child) { text-align:right; }
+.breakdown .td-label { color:#1E2550; font-weight:600; }
+.breakdown .td-strong { color:#1E2550; font-weight:700; }
+.breakdown .td-green { color:#1E7B5A; font-weight:700; }
+.breakdown .td-copper { color:#C4873A; font-weight:700; }
+.breakdown .tag { display:inline-block; background:#E8F5EE; color:#1E7B5A; font-size:10px; font-weight:700; padding:1px 7px; border-radius:10px; margin-left:6px; vertical-align:middle; }
+.breakdown .tag-copper { background:#FEF5E5; color:#C4873A; }
+
+/* DIVIDER */
+.divider { display: flex; align-items: center; gap: 12px; margin: 28px 0 20px; }
+.divider-line { flex: 1; height: 1px; background: #D8D5C8; }
+.divider-label { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 1.5px; white-space: nowrap; }
+
+/* FAQ */
+.faq-item { background: #fff; border-radius: 10px; margin-bottom: 8px; border: 1px solid #D8D5C8; overflow: hidden; }
+.faq-q { padding: 15px 18px; font-size: 14px; font-weight: 700; color: #1E2550; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; transition: background .15s; line-height: 1.4; }
+.faq-q:hover { background: #F9F8F5; }
+.faq-arr { color: #C4873A; font-size: 20px; flex-shrink: 0; margin-top: -2px; transition: transform .2s; }
+.faq-q.open .faq-arr { transform: rotate(180deg); }
+.faq-a { display: none; padding: 4px 18px 18px; font-size: 13px; color: #4A5275; line-height: 1.7; border-top: 1px solid #F0EFE9; }
+.faq-a.open { display: block; }
+.faq-a p { margin-top: 10px; }
+.faq-a strong { color: #1E2550; }
+.ej { background: #F5F3EC; border-left: 3px solid #C4873A; border-radius: 0 6px 6px 0; padding: 10px 14px; margin-top: 12px; font-size: 12px; line-height: 1.6; color: #4A5275; }
+
+/* NOTE */
+.note { font-size: 11px; color: #aaa; text-align: center; line-height: 1.7; padding: 0 8px; margin-top: 24px; }
+
+/* ===== ROADMAP / REGLAS / SIMULADOR (añadido) ===== */
+.nav{position:sticky;top:0;z-index:30;background:#1E2550;display:flex;gap:2px;justify-content:center;flex-wrap:wrap;padding:8px 6px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.nav a{color:#EAE7DC;text-decoration:none;cursor:pointer;font-size:12px;font-weight:700;padding:6px 11px;border-radius:7px;transition:background .15s,color .15s}
+.nav a:hover{background:#C4873A;color:#fff}
+.sec{margin:30px 0 6px}
+.sec-h{font-size:18px;font-weight:800;color:#1E2550;margin-bottom:4px}
+.sec-s{font-size:13px;color:#4A5275;line-height:1.6;margin-bottom:16px}
+/* roadmap vertical */
+.road{position:relative;padding-left:6px}
+.mil{position:relative;background:#fff;border:1px solid #D8D5C8;border-left:5px solid #C4873A;border-radius:10px;padding:13px 16px;margin-bottom:10px}
+.mil-yr{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#C4873A}
+.mil-t{font-size:14.5px;font-weight:800;color:#1E2550;margin:2px 0 5px}
+.mil-d{font-size:12.5px;color:#4A5275;line-height:1.65}
+/* operaciones ficticias */
+.ops{display:flex;flex-direction:column;gap:9px}
+.op{background:#fff;border:1px solid #D8D5C8;border-radius:10px;padding:12px 14px}
+.op-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.op-n{font-size:13.5px;font-weight:800;color:#1E2550}
+.op-v{font-size:12px;color:#4A5275;font-weight:600}
+.track{display:flex;gap:4px}
+.dot{flex:1;height:7px;border-radius:4px;background:#EAE7DC}
+.ph{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.ph0{background:#5B6CA8}.ph1{background:#C4873A}.ph2{background:#E0A93B}.ph3{background:#2E9B8F}.ph4{background:#1E7B5A}
+.bg0{background:#5B6CA8}.bg1{background:#C4873A}.bg2{background:#E0A93B}.bg3{background:#2E9B8F}.bg4{background:#1E7B5A}
+/* tabla leyenda */
+.leg{width:100%;border-collapse:collapse;background:#fff;border:1px solid #D8D5C8;border-radius:10px;overflow:hidden;font-size:12.5px}
+.leg td{padding:10px 12px;border-bottom:1px solid #F0EFE9;color:#4A5275;line-height:1.5;vertical-align:top}
+.leg tr:last-child td{border-bottom:none}
+.leg .pcell{white-space:nowrap;font-weight:800;color:#1E2550;width:1%}
+/* tres puertas */
+.doors{display:flex;flex-direction:column;gap:9px}
+.door{background:#fff;border:1px solid #D8D5C8;border-radius:10px;padding:12px 14px}
+.door-t{font-size:13px;font-weight:800;color:#1E2550;display:flex;align-items:center;gap:8px}
+.door-v{font-size:12.5px;color:#C4873A;font-weight:800}
+.door-d{font-size:12px;color:#4A5275;line-height:1.6;margin-top:4px}
+.tag{font-size:10px;font-weight:800;color:#fff;background:#1E2550;padding:2px 8px;border-radius:20px}
+/* compliance band */
+.comp{background:rgba(30,123,90,.08);border:1px solid #1E7B5A;border-radius:10px;padding:13px 15px;font-size:12.5px;color:#1E2550;line-height:1.7}
+.comp b{color:#1E7B5A}
+/* simulador */
+.sim{background:#1E2550;border-radius:14px;padding:18px 16px;color:#EAE7DC}
+.sim-h{font-size:16px;font-weight:800;color:#fff;margin-bottom:3px}
+.sim-s{font-size:12px;color:#B9BBD0;margin-bottom:15px;line-height:1.5}
+.sl-lbl{font-size:12px;font-weight:700;color:#EAE7DC;display:flex;justify-content:space-between;margin:12px 0 5px}
+.sl-lbl b{color:#D4A060}
+.sim input[type=range]{width:100%;accent-color:#C4873A}
+.sim input[type=text]{width:100%;box-sizing:border-box;padding:11px 13px;border-radius:9px;border:2px solid #4A5275;background:#2A335E;color:#fff;font-size:16px;font-weight:700}
+.modrow{display:flex;gap:6px;margin-top:5px}
+.modbtn{flex:1;text-align:center;font-size:11.5px;font-weight:700;padding:8px 4px;border-radius:8px;background:#2A335E;color:#B9BBD0;border:1px solid #4A5275;cursor:pointer;transition:all .15s}
+.modbtn.on{background:#C4873A;color:#fff;border-color:#C4873A}
+.sim-out{background:#2A335E;border-radius:10px;padding:14px;margin-top:16px}
+.so-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid #3A4470;font-size:13px}
+.so-row:last-child{border-bottom:none}
+.so-row .k{color:#B9BBD0}
+.so-row .v{font-weight:800;color:#fff;font-size:15px}
+.so-row .v.g{color:#6EE7A0}
+.so-row.hl{background:rgba(196,135,58,.18);margin:4px -8px;padding:9px 8px;border-radius:7px;border:none}
+.sim-warn{font-size:11.5px;color:#FEC97A;margin-top:10px;line-height:1.5}
+
+
+/* ===== GANTT ===== */
+.ybar{display:flex;height:40px;border-radius:9px;overflow:hidden;margin:2px 0 16px}
+.yseg{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;text-align:center;padding:0 3px;line-height:1.1}
+.yseg small{font-size:8.5px;font-weight:600;opacity:.92;margin-top:1px}
+.gantt{background:#fff;border:1px solid #D8D5C8;border-radius:12px;padding:14px 12px;overflow-x:auto}
+.gantt-inner{min-width:380px}
+.gscale{display:flex;margin-left:92px;border-bottom:1px solid #EAE7DC;padding-bottom:4px;margin-bottom:9px}
+.gscale span{flex:1;font-size:9px;color:#999}
+.grow{display:flex;align-items:center;margin-bottom:7px}
+.glabel{width:92px;flex-shrink:0;font-size:10.5px;font-weight:700;color:#1E2550;padding-right:8px;line-height:1.15}
+.gbar{flex:1;display:flex;height:19px;border-radius:5px;overflow:hidden;background:#F1EFE7}
+.gseg{height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;min-width:0}
+.gspace{height:100%}
+.glegend{display:flex;flex-wrap:wrap;gap:11px;margin-top:12px;font-size:10.5px;color:#4A5275}
+.glegend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+
+/* ===== INTRO MACROPROCESO ===== */
+.intro{background:#1E2550;border-radius:14px;padding:18px 16px;margin-bottom:18px;color:#EAE7DC}
+.intro-h{font-size:16px;font-weight:800;color:#fff;margin-bottom:13px}
+.flow{display:flex;gap:8px}
+.step{flex:1;background:#2A335E;border-radius:10px;padding:11px 9px}
+.step-n{width:22px;height:22px;border-radius:50%;background:#C4873A;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:7px}
+.step-t{font-size:12px;font-weight:800;color:#fff;line-height:1.15;margin-bottom:4px}
+.step-d{font-size:10.5px;color:#B9BBD0;line-height:1.4}
+.intro-q{font-size:12px;color:#EAE7DC;background:#2A335E;border-left:3px solid #C4873A;border-radius:8px;padding:10px 12px;margin-top:13px;line-height:1.5}
+.intro-q b{color:#D4A060}
+@media(max-width:560px){.flow{flex-wrap:wrap}.step{flex:1 1 44%}}
+
+.evf{margin-top:12px;background:#FAF8F2;border:1px solid #E6E1D2;border-radius:10px;padding:11px 13px}
+.evf-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#C4873A;margin-bottom:8px}
+.evf-r{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.evf-r:last-child{margin-bottom:0}
+.evf-n{flex-shrink:0;width:42px;text-align:center;background:#1E2550;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:3px 0}
+.evf-t{font-size:12px;color:#4A5275;line-height:1.45}
+
+/* bloque justicia entradas/salidas */
+.fair{background:#1E2550;border-radius:12px;padding:16px 16px 14px;margin:18px 0 6px;color:#EAE7DC}
+.fair-h{font-size:14.5px;font-weight:800;color:#fff;margin-bottom:12px;line-height:1.3}
+.fair-g{display:flex;gap:10px}
+.fair-c{flex:1;background:#2A335E;border-radius:9px;padding:11px 12px}
+.fair-t{font-size:12.5px;font-weight:800;color:#D4A060;margin-bottom:5px;line-height:1.25}
+.fair-d{font-size:11.5px;color:#B9BBD0;line-height:1.5}
+.fair-f{font-size:12px;color:#EAE7DC;margin-top:11px;line-height:1.5}
+.fair-f b{color:#D4A060}
+@media(max-width:560px){.fair-g{flex-direction:column}}
+/* ejemplo de principio a fin */
+.ex{background:#fff;border:1px solid #D8D5C8;border-radius:12px;padding:15px 14px}
+.ex-top{display:flex;gap:9px;margin-bottom:13px}
+.ex-kpi{flex:1;background:#F6F4EC;border-radius:9px;padding:10px 8px;text-align:center}
+.ex-k{font-size:10px;color:#7A7E92;font-weight:700;line-height:1.2;margin-bottom:4px}
+.ex-v{font-size:16px;font-weight:800;color:#1E2550}
+.ex-v.g{color:#1E7B5A}
+.ex-note{font-size:12px;color:#4A5275;line-height:1.5;margin-bottom:9px}
+.gaxis{display:flex;justify-content:space-between;font-size:9px;color:#9A9CAE;font-weight:700;margin:0 0 5px 100px}
+.ex-tab{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:12px}
+.ex-tab th{text-align:right;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:#9A9CAE;padding:5px 6px;border-bottom:1px solid #E6E1D2}
+.ex-tab th:first-child{text-align:left}
+.ex-tab td{text-align:right;padding:7px 6px;border-bottom:1px solid #F0EDE3;color:#1E2550;font-weight:700}
+.ex-tab td:first-child{text-align:left;font-weight:800}
+.ex-foot{font-size:10.5px;color:#7A7E92;line-height:1.5;margin-bottom:13px}
+.ex-res{background:#1E2550;border-radius:10px;padding:12px 14px}
+.ex-res-r{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#C7CADC;padding:4px 0}
+.ex-res-r b{color:#fff;font-size:15px}
+.ex-res-r b.g{color:#6EE7A0}
+.ex-res-r.tot{border-top:1px solid #3A4470;margin-top:5px;padding-top:9px}
+.ex-res-r.tot span{color:#EAE7DC;font-weight:700}
+.ex-res-r.tot b{color:#D4A060;font-size:18px}
+.ex-disc{font-size:10.5px;color:#9A4A2A;background:#FBF1EC;border:1px solid #F0D9CC;border-radius:8px;padding:9px 11px;line-height:1.5;margin-top:11px}
+.ex-disc b{color:#9A4A2A}
+.leg th{padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:#9A9CAE;border-bottom:1px solid #E6E1D2;font-weight:800}
+.leg th:first-child{width:1%}
+.leg .ph{margin-right:6px}
+.leg td.cin{color:#1E2550;font-weight:700;background:#FBF7F0}
+.leg td.cout{color:#8A8FA8}
+.legnote{font-size:11px;color:#7A7E92;line-height:1.5;margin-top:9px}
+.legnote b{color:#4A5275}
+.ghold{background:repeating-linear-gradient(45deg,#E7E4DB,#E7E4DB 5px,#F2F0E8 5px,#F2F0E8 10px);color:#9A9CAE;font-size:8px}
+.prog{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.prog-i{flex:1;min-width:52px;background:#FAF8F2;border:1px solid #E6E1D2;border-radius:8px;padding:7px 4px;text-align:center}
+.prog-y{display:block;font-size:9.5px;color:#9A9CAE;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.prog-f{display:block;font-size:14px;font-weight:800;color:#1E2550}
+.prog-i:last-child{background:#EAF6F0;border-color:#BfE3D3}
+.prog-i:last-child .prog-f{color:#1E7B5A}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <svg viewBox="0 0 400 200" fill="none" preserveAspectRatio="xMaxYMid meet">
+    <defs><pattern id="h" x="0" y="0" width="58" height="50" patternUnits="userSpaceOnUse">
+      <polygon points="29,1 57,15 57,43 29,57 1,43 1,15" stroke="white" stroke-width="0.9" fill="none"></polygon>
+    </pattern></defs><rect width="400" height="200" fill="url(#h)"></rect>
+  </svg>
+  <div class="hd-logo">
+    <span class="hd-star">✦</span>
+    <span class="hd-name">ithaca</span>
+    <span class="hd-grp">Investing Group</span>
+  </div>
+  <div class="hd-title">¿Por qué ser socio de ALTUM?</div>
+  <div class="hd-sub">Deducción IRPF art. 68.1 · Empresa emergente ENISA · España 2025</div>
+</div>
+
+<div class="strip">
+  <div class="sn">1</div><div class="st">Introduce tu sueldo</div>
+  <div class="sa">→</div>
+  <div class="sn">2</div><div class="st">Inviertes en ALTUM</div>
+  <div class="sa">→</div>
+  <div class="sn">3</div><div class="st">Hacienda te devuelve el 50%</div>
+</div>
+
+<div class="main">
+
+<nav class="nav">
+  <a onclick="go('calc')">Calculadora</a>
+  <a onclick="go('roadmap')">Roadmap</a>
+  <a onclick="go('reglas')">Reglas</a>
+  <a onclick="go('sim')">Ejemplo</a>
+  <a onclick="go('faq')">FAQ</a>
+</nav>
+<div class="intro">
+  <div class="intro-h">Cómo funciona, en un minuto</div>
+  <div class="flow">
+    <div class="step"><div class="step-n">1</div><div class="step-t">Entras</div><div class="step-d">En el capital de ALTUM (o en una operación). Desgravas el 50% en tu Renta.</div></div>
+    <div class="step"><div class="step-n">2</div><div class="step-t">Compramos barato</div><div class="step-d">En subasta judicial, bajo mercado. Reformamos y vendemos.</div></div>
+    <div class="step"><div class="step-n">3</div><div class="step-t">Tu parte crece</div><div class="step-d">El valor de tu participación sube con cada venta.</div></div>
+    <div class="step"><div class="step-n">4</div><div class="step-t">Sales con liquidez</div><div class="step-d">Desde el año 3 (para conservar la deducción) hasta el 12. Las salidas se ofrecen según se genera liquidez al vender pisos.</div></div>
+  </div>
+  <div class="intro-q"><b>¿Cuándo puedo salir?</b> Mínimo a partir del año 3 (para conservar la deducción) y hasta el año 12. Las salidas se hacen según la liquidez que se va generando al vender los pisos, en rondas que ofrece ALTUM.</div>
+</div>
+<div class="divider"><div class="divider-line"></div><div class="divider-label">Calcula tu deducción</div><div class="divider-line"></div></div>
+<span id="calc"></span>
+
+
+  <!-- CALCULADORA -->
+  <div class="card">
+    <div class="card-lbl">Tu sueldo bruto anual</div>
+    <div class="inp-wrap">
+      <input type="text" id="inp" value="60.000" oninput="onType()" onblur="onBlur()" placeholder="ej: 45.000">
+      <span class="inp-eur">€</span>
+    </div>
+    <div class="inp-hint">Escribe cualquier cantidad</div>
+    <div class="qrow">
+      <button class="qbtn" onclick="set(25000)">25k</button>
+      <button class="qbtn" onclick="set(35000)">35k</button>
+      <button class="qbtn" onclick="set(50000)">50k</button>
+      <button class="qbtn on" onclick="set(60000)">60k</button>
+      <button class="qbtn" onclick="set(80000)">80k</button>
+      <button class="qbtn" onclick="set(100000)">100k</button>
+      <button class="qbtn" onclick="set(150000)">150k</button>
+      <button class="qbtn" onclick="set(200000)">200k</button>
+    </div>
+  </div>
+
+  <!-- TABLA DESGLOSE -->
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px;">
+    <table class="breakdown">
+      <thead>
+        <tr>
+          <th style="text-align:left">Concepto</th>
+          <th style="text-align:right">Importe</th>
+          <th style="text-align:right">% sobre sueldo</th>
+        </tr>
+      </thead>
+      <tbody id="brkbody">
+    <tr>
+      <td class="td-label">Cotización Seguridad Social<span style="color:#aaa;font-size:11px;font-weight:400"> (empleado)</span></td>
+      <td class="td-strong">- 3810&nbsp;€</td>
+      <td style="color:#aaa;font-size:12px">6.3%</td>
+    </tr>
+    <tr class="highlight">
+      <td class="td-label">IRPF estatal<span class="tag tag-copper">sobre este actúa ALTUM</span></td>
+      <td class="td-copper">- 7349&nbsp;€</td>
+      <td style="color:#aaa;font-size:12px">12.2%</td>
+    </tr>
+    <tr>
+      <td class="td-label">IRPF autonómico</td>
+      <td class="td-strong">- 7324&nbsp;€</td>
+      <td style="color:#aaa;font-size:12px">12.2%</td>
+    </tr></tbody>
+    </table>
+    <div style="padding:11px 16px;font-size:12px;color:#4A5275;background:#F5F3EC;border-top:1px solid #EAE7DC;line-height:1.55;">
+      El <strong style="color:#1E2550">IRPF estatal</strong> es el tramo sobre el que actúa la deducción de ALTUM.
+      Para recuperarlo íntegro en tu próxima Renta, invierte el doble de esa cantidad.
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="rbox">
+    <div class="rbox-title" id="rtitle">Con un sueldo de 60.000&nbsp;€</div>
+    <div class="rgrid" id="rgrid">
+    <div class="ri">
+      <div class="ri-lbl">Inversión máxima desgravable estimada</div>
+      <div class="ri-val" style="color:#fff">14.698&nbsp;€</div>
+    <div class="ri-sub" style="color:#C4873A;">Recomendada: 14.500&nbsp;€</div>
+    </div>
+    <div class="ri">
+      <div class="ri-lbl">Deducción potencial en tu Renta</div>
+      <div class="ri-val" style="color:#6EE7A0">7349&nbsp;€</div>
+      <div class="ri-sub">estimación orientativa</div>
+    </div></div>
+    <div class="rbar" id="rbar">Máximo desgravable estimado este año: <b>14.698&nbsp;€</b> &nbsp;·&nbsp; Deducción potencial en tu Renta: <b>7349&nbsp;€</b></div>
+    <div class="rwarn" id="rwarn" style="display: none;"></div>
+    <div style="background:rgba(196,135,58,.12);border-left:3px solid #C4873A;border-radius:6px;padding:11px 14px;font-size:13px;color:#D4A060;line-height:1.6;margin-top:10px;">
+      Aportaciones en ALTUM: <b>mínimo 5.000 €</b> · <b>máximo 100.000 € anuales</b> · en <b>múltiplos de 500 €</b>
+    </div>
+  </div>
+
+
+  <!-- ===== JUSTICIA ENTRADAS/SALIDAS ===== -->
+  <div class="fair">
+    <div class="fair-h">Lo que más preocupa: ¿y si entra alguien después? ¿cuándo podré salir?</div>
+    <div class="fair-g">
+      <div class="fair-c"><div class="fair-t">Si entra alguien después, no pierdes</div><div class="fair-d">Quien entra paga el valor actualizado de tu participación, con el interés del tiempo que tu dinero lleva trabajando. Entra al precio justo, no te diluye.</div></div>
+      <div class="fair-c"><div class="fair-t">Las ventanas de salida</div><div class="fair-d">Mientras dura la captación con deducción, el foco es rotar y reinvertir. Cuando esa etapa se cierra (entre 2029 y 2031, al superar los 400.000 €), se abre <b>una ventana de salida cada año</b>, con reglas iguales para todos.</div></div>
+    </div>
+    <div class="fair-f">El objetivo es que sea justo tanto para quien entra como para quien sale: hay un <b>factor de entrada</b> y un <b>factor de salida</b> definidos de antemano (los de abajo).</div>
+  </div>
+
+  <!-- ===== ROADMAP ===== -->
+  <span id="roadmap"></span>
+  <div class="sec">
+    <div class="sec-h">El recorrido de tu participación</div>
+    <div class="sec-s">ALTUM no es para "deducir y desaparecer". Es un proyecto de largo plazo: entras en el capital de una empresa, no compras un producto financiero. Este es el ciclo de vida del vehículo.</div>
+    <div class="ybar">
+      <div class="yseg bg0" style="flex:6">Captación y rotación<small>entre 3 y 6 años</small></div>
+      <div class="yseg bg4" style="flex:5">Continuidad · salidas estructuradas<small>después</small></div>
+    </div>
+    <div class="road">
+      <div class="mil" style="border-left-color:#5B6CA8">
+        <div class="mil-yr">Agosto 2026 · Arranque</div>
+        <div class="mil-t">Entras y desgravas</div>
+        <div class="mil-d">Primera ronda de ampliación; aplicas tu <b>deducción del 50%</b>. Cada agosto hay ronda nueva. <b>No retenemos pisos parados:</b> se compra, se reforma y se vende rápido para reinvertir. Tu deducción se conserva con tus <b>participaciones</b> (3 años mínimo), no reteniendo inmuebles.</div>
+      </div>
+      <div class="mil" style="border-left-color:#C4873A">
+        <div class="mil-yr">2026–2029 · Rotación</div>
+        <div class="mil-t">Vender y reinvertir</div>
+        <div class="mil-d">La estrategia es que la <b>propia actividad sea rentable</b>, no aguantar pisos años. El capital rota: cada operación se vende y se reinvierte en la siguiente, y tu participación crece con cada venta.</div>
+      </div>
+      <div class="mil" style="border-left-color:#E0A93B">
+        <div class="mil-yr">2029–2031 · Se cierra la captación</div>
+        <div class="mil-t">Empiezan las ventanas de salida</div>
+        <div class="mil-d">Cuando los fondos propios superan los 400.000 € (entre 2029 y 2031, según crezcamos), se acaban las nuevas deducciones. A partir de ahí, <b>cada noviembre</b> hay ventana de salida.</div>
+      </div>
+      <div class="mil" style="border-left-color:#2E9B8F">
+        <div class="mil-yr">Cada noviembre · Salidas</div>
+        <div class="mil-t">Reducción de capital y ventas entre socios</div>
+        <div class="mil-d">En <b>marzo</b> se prevé quién quiere salir; durante el año se acumula liquidez con las ventas; en <b>noviembre</b> se ejecutan las salidas. También caben ventas entre particulares, que permiten reinvertir en otra startup <b>sin pagar IRPF</b>.</div>
+      </div>
+      <div class="mil" style="border-left-color:#1E7B5A">
+        <div class="mil-yr">Largo plazo · Continuidad</div>
+        <div class="mil-t">Proyecto consolidado</div>
+        <div class="mil-d">Tras caducar la condición de empresa emergente (nov 2030) ya pueden repartirse dividendos. Quien quiera, sigue. Recuerda: cada socio debe salir antes de <b>sus</b> 12 años para conservar la deducción; prioridad por antigüedad.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== OPERACIONES (fases por color) ===== -->
+  <div class="sec">
+    <div class="sec-h">Las operaciones y sus fases</div>
+    <div class="sec-s">Cada inmueble atraviesa cinco fases. El color indica en qué fase está; debajo, cómo se valora en cada una.</div>
+    <div class="gantt"><div class="gantt-inner">
+      <div class="gscale"><span>Mes 0</span><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span></div>
+      <div class="grow"><div class="glabel">Piso A · Guadalajara</div><div class="gbar"><div class="gseg bg0" style="flex:4" title="En trámite">Trámite</div><div class="gseg bg1" style="flex:5" title="Ocupada">Ocup.</div><div class="gseg bg2" style="flex:3" title="En reforma">Reforma</div><div class="gseg bg3" style="flex:3" title="En venta">Venta</div><div class="gseg bg4" style="flex:1" title="Vendida"></div><div class="gspace" style="flex:4"></div></div></div>
+      <div class="grow"><div class="glabel">Piso C · Valencia</div><div class="gbar"><div class="gspace" style="flex:4"></div><div class="gseg bg0" style="flex:3" title="En trámite">Trámite</div><div class="gseg bg2" style="flex:4" title="En reforma">Reforma</div><div class="gseg bg3" style="flex:5" title="En venta">Venta</div><div class="gspace" style="flex:4"></div></div></div>
+      <div class="grow"><div class="glabel">Piso D · Zaragoza</div><div class="gbar"><div class="gspace" style="flex:1"></div><div class="gseg bg0" style="flex:5" title="En trámite">Trámite</div><div class="gseg bg1" style="flex:8" title="Ocupada">Ocup.</div><div class="gseg bg2" style="flex:3" title="En reforma">Reforma</div><div class="gseg bg3" style="flex:2" title="En venta"></div><div class="gspace" style="flex:1"></div></div></div>
+    </div></div>
+    <div class="glegend"><span><i class="bg0"></i>Trámite</span><span><i class="bg1"></i>Ocupada</span><span><i class="bg2"></i>Reforma</span><span><i class="bg3"></i>En venta</span><span><i class="bg4"></i>Vendida</span></div>
+
+  </div>
+
+  <!-- ===== LEYENDA DE VALORACIÓN ===== -->
+  <span id="reglas"></span>
+  <div class="sec">
+    <div class="sec-h">Cómo se valora cada fase</div>
+    <div class="sec-s">Cada inmueble vale distinto según en qué fase esté. Esa misma valoración sirve para <b>entrar</b> y para <b>salir</b>, con una diferencia: al entrar pagas el 100%; al salir, los pisos que <b>aún no se han vendido</b> llevan tu factor de permanencia (los vendidos ya son caja: cuentan a precio real).</div>
+    <table class="leg"><thead><tr><th>Fase</th><th>Valoración de referencia</th><th>Al salir</th></tr></thead><tbody>
+      <tr><td class="pcell"><span class="ph ph0">0</span>Trámite</td><td class="cin">coste</td><td class="cout">× factor</td></tr>
+      <tr><td class="pcell"><span class="ph ph1">1</span>Ocupada</td><td class="cin">moderado × factor de desalojo (suelo: coste)</td><td class="cout">× factor</td></tr>
+      <tr><td class="pcell"><span class="ph ph2">2</span>Reforma</td><td class="cin">moderado − reforma pendiente</td><td class="cout">× factor</td></tr>
+      <tr><td class="pcell"><span class="ph ph3">3</span>En venta</td><td class="cin">moderado (oferta firme = la oferta)</td><td class="cout">× factor</td></tr>
+      <tr><td class="pcell"><span class="ph ph4">4</span>Vendida</td><td class="cin">precio real</td><td class="cout">precio real (caja)</td></tr>
+    </tbody></table>
+    <div class="legnote"><b>Al entrar</b> pagas el 100% de la valoración de referencia, con un suelo de coste + interés legal del tiempo. <b>Al salir</b>, ese «× factor» es el mismo para todas las fases no vendidas: es tu <b>factor de permanencia</b>, que sube cada año.</div>
+    <div class="evf">
+      <div class="evf-h">Factor de permanencia · se aplica a los pisos aún no vendidos</div>
+      <div class="prog">
+        <div class="prog-i"><span class="prog-y">Año 3</span><span class="prog-f">80%</span></div>
+        <div class="prog-i"><span class="prog-y">Año 4</span><span class="prog-f">85%</span></div>
+        <div class="prog-i"><span class="prog-y">Año 5</span><span class="prog-f">90%</span></div>
+        <div class="prog-i"><span class="prog-y">Año 6+</span><span class="prog-f">100%</span></div>
+      </div>
+      <div class="legnote" style="margin-top:8px">Empieza en el 80% al cumplir 3 años y sube hasta el 100% en el año 6: quien acompaña más tiempo cobra más cerca del valor completo, y no se premia la salida temprana.</div>
+    </div>
+    <div style="background:#FBF7F0;border:1px solid #E6E1D2;border-radius:10px;padding:12px 14px;font-size:12px;color:#4A5275;line-height:1.65;margin-top:4px">
+      <b>Ejemplo recorriendo las fases</b> (sales en tu año 5 → factor 90%). En ese momento tu cartera tiene tres pisos:<br>
+      · uno ya <b>vendido</b> por 150.000 € → cuenta entero, <b>150.000 €</b> (es caja, sin factor)<br>
+      · uno <b>en reforma</b> valorado en 100.000 € → 100.000 × 0,90 = <b>90.000 €</b><br>
+      · uno <b>ocupado</b> valorado en 90.000 € → 90.000 × 0,90 = <b>81.000 €</b><br>
+      La cartera se valora en <b>321.000 €</b> y cobras el porcentaje que te corresponde. Solo los no vendidos llevan el factor.
+    </div>
+    <div class="evf">
+      <div class="evf-h">Factor de desalojo · detalle de la fase ocupada</div>
+      <div class="evf-r"><span class="evf-n">0,70</span><span class="evf-t"><b>Sencillo.</b> Acuerdo de salida o sin título (precario). Desalojo previsible y rápido.</span></div>
+      <div class="evf-r"><span class="evf-n">0,65</span><span class="evf-t"><b>Medio</b> (por defecto). Situación estándar, plazos judiciales normales.</span></div>
+      <div class="evf-r"><span class="evf-n">0,50</span><span class="evf-t"><b>Complejo.</b> Ocupación conflictiva o vulnerabilidad acreditada. Plazos largos e inciertos (suele caer al coste).</span></div>
+    </div>
+  </div>
+
+  <!-- ===== TRES PUERTAS ===== -->
+  <div class="sec">
+    <div class="sec-h">Entrada y salida</div>
+    <div class="sec-s">Tu participación se valora con un <b>índice de entrada</b> y un <b>índice de salida</b>, definidos de antemano e iguales para todos.</div>
+    <div class="doors">
+      <div class="door" style="border-left:4px solid #1E7B5A">
+        <div class="door-t">Entrada <span class="door-v" style="margin-left:auto">índice de entrada</span></div>
+        <div class="door-d"><b>Entrada inicial:</b> las participaciones se valoran al dinero que aportas, en proporción a lo que pone cada uno. Tras cada ampliación, Ithaca conserva su <b>5% fijo</b> (no se diluye).<br><b>Entradas posteriores:</b> entras al valor <b>realista</b> de cada inmueble según su fase (no al conservador), con un suelo de coste + interés del tiempo. Así pagas lo que vale de verdad: ni te diluyen ni te llevas plusvalía que no te toca.</div>
+      </div>
+      <div class="door" style="border-left:4px solid #E0A93B">
+        <div class="door-t"><span class="tag">El socio</span> Salida estructurada <span class="door-v" style="margin-left:auto">índice de salida</span></div>
+        <div class="door-d"><b>Es la salida normal, la que vas a usar.</b> Ventana anual a partir de cumplir los 3 años: cada año eliges si sales o no. Cobras según el índice de salida, que <b>mejora cada año que sigues dentro</b> (del 80% al 100% del valor realista). Si la liquidez no llega para todos, se sale en proporción a las participaciones.</div>
+      </div>
+      <div class="door" style="border-left:4px solid #2E9B8F">
+        <div class="door-t"><span class="tag" style="background:#2E9B8F">ALTUM</span> Salida forzada <span class="door-v" style="margin-left:auto">valor de mercado</span></div>
+        <div class="door-d">Si la empresa te invita o te saca (con base legal pactada), cobras a mercado y con tasación. No se penaliza una salida que no elegiste. <b>No es el plan del proyecto</b>; solo ocurriría si un grupo grande quisiera comprar ALTUM entera.</div>
+      </div>
+      <div class="door" style="border-left:4px solid #C4873A">
+        <div class="door-t"><span class="tag">El socio</span> Salida urgente <span class="door-v" style="margin-left:auto">tu aportación − 5%*</span></div>
+        <div class="door-d">Recuperas tu aportación <b>menos el 5% indiluible de Ithaca</b>, dé igual si ha crecido por encima. <b>No está garantizada</b>: solo es posible si ALTUM tiene liquidez o entran nuevos socios que aporten capital. Como las salidas normales se ofrecen cada año, casi nunca hará falta. <span style="display:block;margin-top:5px;font-size:11px;color:#8A8FA8">*Y si tu capital estuviera en operaciones que hubieran perdido valor, se repercutiría esa parte — improbable comprando en subasta bajo mercado.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== COMPLIANCE ===== -->
+  <div class="sec">
+    <div class="sec-h">Lo que ocurre cada año</div>
+    <div class="comp">
+      <b>Cada ampliación</b> → certificado individual para ti.<br>
+      <b>Cada enero</b> → ALTUM presenta el Modelo 165 y te envía tu certificado antes de la Renta.<br>
+      <b>Abril–junio</b> → aplicas tu deducción del año de tu ampliación.<br>
+      <b>ENISA viva (hasta ~nov 2030):</b> sin dividendos, fondos propios &lt; 400.000 € a 1 de enero, facturación &lt; 10 M, ≥60% de plantilla en España.
+    </div>
+  </div>
+
+  <!-- ===== EJEMPLO DE PRINCIPIO A FIN ===== -->
+  <span id="sim"></span>
+  <div class="sec">
+    <div class="sec-h">Un ejemplo de principio a fin</div>
+    <div class="sec-s">Qué habría pasado con <b>30.000 €</b> saliendo en la <b>salida estructurada</b>, al año 3 + 1 día.</div>
+
+    <div class="ex">
+      <div class="ex-top">
+        <div class="ex-kpi"><div class="ex-k">Aportas</div><div class="ex-v">30.000 €</div></div>
+        <div class="ex-kpi"><div class="ex-k">Hacienda te devuelve (50%)</div><div class="ex-v g">15.000 €</div></div>
+        <div class="ex-kpi"><div class="ex-k">Desembolso real</div><div class="ex-v">15.000 €</div></div>
+      </div>
+
+      <div class="ex-note">Durante los 3 primeros años <b>no hay salidas</b>: tu aportación compra pisos en subasta y los reforma. Aunque alguno esté listo antes, se <b>mantiene</b> hasta que, en el <b>año 3 + 1 día</b>, se vende todo y se te ofrece salir conservando la deducción.</div>
+
+      <div class="gantt"><div class="gantt-inner">
+        <div class="gaxis"><span>Mes 0</span><span>12</span><span>24</span><span>36 · salida</span></div>
+        <div class="grow"><div class="glabel">Op 1 · +50%<small>lista ~9 m · vende año 3</small></div><div class="gbar"><div class="gseg bg0" style="flex:3">Trám.</div><div class="gseg bg1" style="flex:3">Ocup.</div><div class="gseg bg2" style="flex:3">Ref.</div><div class="gseg ghold" style="flex:24" title="Lista, en espera de venta">en hold</div><div class="gseg bg4" style="flex:3">Vende</div></div></div>
+        <div class="grow"><div class="glabel">Op 2 · +30%<small>lista ~12 m · vende año 3</small></div><div class="gbar"><div class="gseg bg0" style="flex:4">Trámite</div><div class="gseg bg1" style="flex:4">Ocup.</div><div class="gseg bg2" style="flex:4">Reforma</div><div class="gseg ghold" style="flex:21" title="Lista, en espera de venta">en hold</div><div class="gseg bg4" style="flex:3">Vende</div></div></div>
+        <div class="grow"><div class="glabel">Op 3 · +65%<small>lista ~18 m · vende año 3</small></div><div class="gbar"><div class="gseg bg0" style="flex:4">Trámite</div><div class="gseg bg1" style="flex:8">Ocupada</div><div class="gseg bg2" style="flex:6">Reforma</div><div class="gseg ghold" style="flex:15" title="Lista, en espera de venta">en hold</div><div class="gseg bg4" style="flex:3">Vende</div></div></div>
+      </div></div>
+
+      <table class="ex-tab"><thead><tr><th>Operación</th><th>Aportas</th><th>Se vende por</th><th>Tu parte*</th></tr></thead>
+      <tbody>
+        <tr><td>Op 1 · +50%</td><td>10.000 €</td><td>15.000 €</td><td>14.000 €</td></tr>
+        <tr><td>Op 2 · +30%</td><td>10.000 €</td><td>13.000 €</td><td>12.400 €</td></tr>
+        <tr><td>Op 3 · +65%</td><td>10.000 €</td><td>16.500 €</td><td>15.200 €</td></tr>
+      </tbody></table>
+      <div class="ex-foot">*Tu parte = tu capital + 80% del beneficio de esa operación (el 20% restante es el carry de Ithaca). Carry total de Ithaca en el ejemplo: 2.900 €.</div>
+
+      <div class="ex-res">
+        <div class="ex-res-r"><span>Te llevas al salir (año 3 + 1 día)</span><b>41.600 €</b></div>
+        <div class="ex-res-r"><span>+ Deducción que ya cobraste</span><b class="g">15.000 €</b></div>
+        <div class="ex-res-r tot"><span>Total, sobre un desembolso real de 15.000 €</span><b>56.600 €</b></div>
+      </div>
+
+      <div class="ex-disc">Números de ejemplo, elegidos para enseñar <b>cómo funciona el reparto</b>. No es una previsión ni una promesa de rentabilidad: cada operación es distinta y alguna podría no dar beneficio. En los 3 primeros años no se reparte nada: se construye valor y se vende al final. Si una operación pierde, no se cobra carry por ella y se reflejaría en tu parte. Conservas la deducción por salir pasados los 3 años.</div>
+    </div>
+  </div>
+
+  <span id="faq"></span>
+
+  <!-- FAQ -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-label">Preguntas frecuentes</div>
+    <div class="divider-line"></div>
+  </div>
+
+    <div class="faq-item" style="border-left:3px solid #C4873A;">
+    <div class="faq-q" onclick="tog(this)">
+      Ya estoy en otras operaciones con vosotros, ¿esto me afecta?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>Tus operaciones actuales <strong>se mantienen igual que estaban</strong>. No cambia nada de lo que ya firmaste.</p>
+      <p>Si quieres, te damos la opción de añadir una <strong>adenda</strong> para que tu préstamo sea <strong>convertible</strong>. Así, cuando esa operación se venda, en lugar de cobrar el beneficio y tributar por él, podrías transformarlo en participaciones en una ampliación de capital y <strong>aplicar la deducción del 50% ese año</strong>.</p>
+      <div class="ej">Es totalmente opcional: si no haces nada, sigues exactamente igual que hasta ahora.</div>
+    </div>
+  </div>
+
+    <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      Si entra alguien después de mí, ¿pierdo valor? ¿Cómo se fija el precio?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>No. Quien entra paga el valor <strong>realista</strong> de la cartera en ese momento, no el conservador. Entra "caro", al valor que de verdad tienen los inmuebles según su fase, así que <strong>no te diluye</strong>. Y en las fases tempranas paga además un suelo de coste + el interés legal del tiempo que tu dinero lleva trabajando.</p>
+      <p>El precio se ajusta con una <strong>prima de emisión</strong>: cada participación tiene un valor nominal fijo, y lo que el nuevo socio paga por encima (porque la empresa ya vale más) es la prima. No cambia tus participaciones ni su nominal; solo hace que quien entra lo haga al valor justo.</p>
+      <div class="ej">Las participaciones son siempre números enteros y no pierdes céntimos: se aporta la cifra que encaja con participaciones enteras. Al revés que al salir, donde se valora a la baja para que quien se va no se lleve plusvalía que aún no se ha realizado.</div>
+    </div>
+  </div>
+
+    <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Qué es la deducción del 50% y cómo funciona?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>Es un incentivo fiscal del Estado (art. 68.1 LIRPF) para fomentar la inversión en startups. Cuando inviertes en ALTUM, <strong>el 50% del importe se resta directamente de lo que pagas a Hacienda</strong> en la declaración del año siguiente.</p>
+      <p>No reduce tu base imponible — reduce el impuesto directamente. Cada euro de deducción es un euro menos que pagas.</p>
+      <div class="ej">Ejemplo: inviertes 10.000 € en 2025 → en la Renta de 2025 (primavera 2026) deduces 5.000 € directamente. Si ese año debías 8.000 €, pagas solo 3.000 €.</div>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Por qué me interesa ser socio de la compañía?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>Para acceder a la deducción del 50%, la normativa (<strong>art.&nbsp;68.1 LIRPF</strong>) exige que la inversión la realice directamente una <strong>persona física</strong> mediante suscripción en una <strong>ampliación de capital</strong>. El dinero tiene que entrar formalmente a tu nombre como capital en ALTUM — participar en operaciones a través de un contrato de coinversión no habilita esta deducción.</p>
+      <p>Por eso te ofrecemos convertirte en socio: es el único camino que activa el beneficio fiscal. Además, como socio de ALTUM tienes una <strong>participación directa en la compañía</strong> y en todo su crecimiento a largo plazo, más allá de cada operación concreta.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Cambia la forma de invertir respecto al modelo anterior?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>La certificación como empresa emergente habilita la deducción del 50%, pero viene con una condición: los <strong>fondos propios de ALTUM no pueden superar los 400.000 €</strong> al inicio del ejercicio en que se suscriben participaciones.</p>
+      <p>Lo que cambia es la <strong>estructura, no la operativa</strong>. ALTUM sigue haciendo lo mismo: comprar en subasta judicial muy por debajo de mercado, reformar y vender. Comprar tan barato genera valor real desde el primer día, aunque ese valor no aparezca en el balance hasta que el inmueble se vende — como en cualquier empresa.</p>
+      <p>Lo nuevo es <strong>cómo entras</strong>: ahora participas en el capital de ALTUM (o, operación a operación, vía préstamo convertible) con la deducción del 50%, en lugar de la coinversión operación a operación de antes.</p>
+      <p>Para no superar el límite de fondos propios se usan <strong>herramientas reales</strong>, no ajustes contables: las nuevas aportaciones pueden entrar como <strong>préstamo convertible</strong> (deuda, no fondos propios); cuando un socio sale, una <strong>reducción de capital</strong> baja los fondos propios; y el apalancamiento financia parte de cada compra.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Cuánto puedo invertir en ALTUM?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>Las aportaciones en ALTUM tienen estas condiciones:</p>
+      <p>• <strong>Mínimo: 5.000 €</strong><br>
+         • <strong>Máximo: 100.000 € anuales</strong> (límite legal de la deducción)<br>
+         • <strong>Múltiplos de 500 €</strong> (para facilitar la asignación de participaciones)</p>
+      <p>Puedes aportar en diferentes años para aprovechar el máximo de deducción cada ejercicio.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Qué pasa con el valor de mi participación si hay nuevas ampliaciones?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>Tu porcentaje sobre el total disminuye, pero <strong>el valor de tu participación no se ve afectado</strong>. Cada nueva ampliación aumenta el tamaño de la compañía en la misma proporción en que entra capital nuevo, de modo que lo que ya tenías dentro queda igual en términos de valor.</p>
+      <p>Ejemplo: si tienes un <strong>10% de una compañía que vale 100.000 €</strong>, tu parte vale 10.000 €. Tras una ampliación en la que entran 25.000 € nuevos, pasas a tener un <strong>8% de una compañía que vale 125.000 €</strong> — tu parte sigue valiendo 10.000 €.</p>
+      <p>Simplemente se expiden más acciones; el valor de las que ya tenías no cambia.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Por qué la calculadora me pone ese límite de inversión?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>La deducción se aplica sobre la <strong>cuota íntegra estatal</strong> — aproximadamente la mitad de tu IRPF total. No puedes deducir más de lo que pagas.</p>
+      <p>La inversión máxima deducible es el doble de tu IRPF estatal: si pagas 5.000 € de IRPF estatal, invirtiendo 10.000 € recuperas exactamente esos 5.000 €.</p>
+      <p>Lo que no puedas aprovechar un año <strong>no pasa al siguiente</strong>. Por eso la calculadora te muestra el importe óptimo para tu sueldo.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Cuánto tiempo tengo que mantener la inversión?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>La ley exige mantener las participaciones <strong>un mínimo de 3 años y un máximo de 12 años</strong> desde la fecha de la escritura.</p>
+      <p>Si vendes antes de 3 años: tienes que devolver lo deducido más intereses (~7,25% anual).<br>
+      Si no vendes antes de 12 años: lo mismo.</p>
+      <p>La ventana de salida válida es entre el año 3 y el año 12. En ese período puedes vender cuando quieras conservando la deducción.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Puedo aportar capital cuando quiera?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>Sí. En cualquier momento puedes aportar capital mediante un <strong>préstamo convertible</strong>, que se formaliza con un contrato simple y sin necesidad de esperar a una ronda.</p>
+      <p>Las <strong>ampliaciones de capital</strong> — el proceso por el que esas aportaciones se convierten en participaciones con derecho a deducción — se realizan como <strong>máximo una vez al año</strong>, para mantener el proceso ordenado y con los menores costes posibles.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Qué es ALTUM y por qué califica para esta deducción?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>ALTUM Real Estate, S.L. es una empresa de tecnología inmobiliaria que usa inteligencia artificial (sistema Ithaca Lens) para identificar oportunidades de inversión en subastas judiciales.</p>
+      <p>Cumple todos los requisitos del art. 68.1 LIRPF:<br>
+      ✓ Sociedad de Responsabilidad Limitada<br>
+      ✓ Certificada empresa emergente por ENISA (Ley 28/2022)<br>
+      ✓ Constituida en noviembre 2025 — dentro del plazo legal<br>
+      ✓ No cotiza en ningún mercado<br>
+      ✓ Domicilio fiscal en Madrid</p>
+      <p>ALTUM emite a cada inversor un <strong>certificado individual</strong> y presenta el <strong>Modelo 165</strong> ante la AEAT cada enero.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Qué documentos necesito para aplicarme la deducción?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>Solo necesitas guardar tres documentos — no se adjuntan a la declaración, solo se muestran si Hacienda los solicita:</p>
+      <p><strong>1. Certificado individual</strong> emitido por ALTUM → acredita que la empresa cumplía los requisitos el día de tu inversión.</p>
+      <p><strong>2. Escritura de ampliación de capital</strong> inscrita en el Registro Mercantil → acredita que suscribiste participaciones nuevas.</p>
+      <p><strong>3. Justificante bancario</strong> del pago → acredita el desembolso.</p>
+      <p>En la declaración introduces el importe en la casilla correspondiente y calculas el 50%. ALTUM te facilita todos los documentos.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Tengo que hacer algo especial en mi declaración de la Renta?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>La declaración la haces tú</strong> — con tu asesor fiscal o directamente en la app de la Agencia Tributaria. ALTUM no interviene en tu declaración personal.</p>
+      <p>Lo que ALTUM sí hace por ti:</p>
+      <p>📄 <strong>Certificado individual</strong> → te lo enviamos antes de abril, cuando abre la campaña de Renta. Acredita que la empresa cumplía todos los requisitos el día de tu inversión.</p>
+      <p>📊 <strong>Modelo 165</strong> → ALTUM lo presenta ante la AEAT cada enero con los datos de todos los inversores del año anterior. No tienes que hacer nada — es una obligación de la empresa.</p>
+      <p>Con esos dos documentos, introduces el importe en las casillas 711–714 de tu declaración y aplicas el 50%. Si usas un asesor fiscal, simplemente le das el certificado y él lo gestiona.</p>
+    </div>
+  </div>
+
+  <div class="faq-item" style="border-left:3px solid #C4873A;">
+    <div class="faq-q" onclick="tog(this)">
+      ¿De qué se responsabiliza ALTUM y de qué no?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>Lo que ALTUM sí hace y controla:</strong></p>
+      <p>✓ Emitir un <strong>certificado individual</strong> a cada inversor antes del inicio de la campaña de Renta (abril).<br>
+      ✓ Presentar el <strong>Modelo 165</strong> ante la AEAT cada enero con los datos de todos los inversores.<br>
+      ✓ Comunicar de inmediato cualquier evento que pueda afectar al derecho a la deducción (cotización, fusión, liquidación, etc.).<br>
+      ✓ Mantener los requisitos de empresa que dependen de ALTUM mientras sea empresa emergente.</p>
+      <p><strong>Lo que escapa al control de ALTUM:</strong></p>
+      <p>✗ La situación fiscal personal de cada inversor — la deducción depende de tu cuota íntegra estatal individual.<br>
+      ✗ Cambios normativos futuros en la legislación fiscal.<br>
+      ✗ El resultado de inspecciones o comprobaciones de la AEAT sobre la declaración personal del inversor.<br>
+      ✗ Que el inversor mantenga las participaciones entre 3 y 12 años.</p>
+      <p style="margin-top:12px;font-size:12px;color:#888;font-style:italic;">Esta calculadora es una herramienta informativa basada en la normativa vigente (art. 68.1 LIRPF). ALTUM no presta asesoramiento fiscal. Los importes son estimaciones orientativas para una persona física con ingresos del trabajo. Consulta tu situación concreta con un asesor fiscal antes de invertir.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Qué pasa cuando quiero salir?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>Las participaciones de una SL no cotizan en bolsa — la salida se organiza de forma privada. Las opciones principales:</p>
+      <p><strong>Venta a otro inversor:</strong> ALTUM facilita activamente la conexión entre quien quiere salir y quien quiere entrar.</p>
+      <p><strong>Venta en caso de adquisición:</strong> si un tercero adquiere ALTUM, todos los socios salen en las mismas condiciones.</p>
+      <p>Si vendes con ganancia y reinviertes en otra startup, <strong>la plusvalía puede quedar exenta de IRPF</strong> (art. 38 LIRPF).</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="tog(this)">
+      ¿Cómo remunera ALTUM la gestión de Ithaca?
+      <span class="faq-arr">⌄</span>
+    </div>
+    <div class="faq-a">
+      <p>Ithaca participa en ALTUM como gestor con un <strong>20% de las participaciones de la compañía</strong>, sin realizar aportación económica. No se aplica ninguna comisión ni honorario durante el proceso.</p>
+      <p>Su retorno — al igual que el del resto de socios — se produce únicamente cuando haya reparto de resultados o transmisión de participaciones. La alineación de intereses es total: Ithaca solo gana si los socios ganan.</p>
+    </div>
+  </div>
+
+<div style="background:#fff;border-radius:10px;padding:16px 18px;border:1px solid #D8D5C8;margin-top:8px;">
+    <p style="font-size:11px;color:#888;line-height:1.7;text-align:center;">
+      <strong style="color:#1E2550;display:block;margin-bottom:6px;">Aviso legal e informativo</strong>
+      Esta herramienta es orientativa y no constituye asesoramiento fiscal, jurídico ni financiero.
+      Los cálculos son estimaciones para una persona física con ingresos del trabajo en España, 2025.
+      La aplicabilidad de la deducción art. 68.1 LIRPF depende de la situación fiscal individual de cada contribuyente
+      y puede variar por cambios normativos futuros o criterios de la AEAT.<br><br>
+      ALTUM Real Estate, S.L. se compromete a emitir la documentación que le corresponde como empresa
+      (certificado individual y Modelo 165), pero no garantiza el resultado de ninguna comprobación tributaria
+      ni asesora sobre la declaración personal de sus inversores.<br><br>
+      <strong style="color:#1E2550">ALTUM Real Estate, S.L.</strong> · NIF B24845083 · Empresa emergente ENISA · ulises@ithacainvesting.com
+    </p>
+  </div>
+
+</div>
+
+<script>
+const QVALS = [25000,35000,50000,60000,80000,100000,150000,200000];
+let cur = 60000;
+
+function totalIRPF(b) {
+  const ss=b*.0635, net=b-ss;
+  const red=net<=13115?7565:net<=16825?2000+5565*(16825-net)/3710:2000;
+  const base=Math.max(0,net-red);
+  function T(x){if(x<=0)return 0;let t=Math.min(x,12450)*.185;if(x>12450)t+=Math.min(x-12450,5257)*.237;if(x>17707)t+=Math.min(x-17707,2493)*.263;if(x>20200)t+=Math.min(x-20200,12807)*.293;if(x>33007)t+=Math.min(x-33007,2193)*.333;if(x>35200)t+=Math.min(x-35200,18207)*.368;if(x>53407)t+=Math.min(x-53407,6593)*.399;if(x>60000)t+=Math.min(x-60000,60000)*.439;if(x>120000)t+=Math.min(x-120000,55000)*.465;if(x>175000)t+=Math.min(x-175000,125000)*.470;if(x>300000)t+=(x-300000)*.490;return t;}
+  return Math.max(0,Math.round(T(base)-T(5550)));
+}
+
+function pct(n,b){return (n/b*100).toFixed(1)+'%';}
+
+function renderBreakdown(b){
+  const ss=Math.round(b*.0635);
+  const est=estatal(b);
+  const tot=totalIRPF(b);
+  const aut=Math.max(0,tot-est);
+  const neto=Math.round(b-ss-tot);
+  const rows=[
+    {label:'Cotización Seguridad Social',val:ss,cls:'',tag:'',note:'empleado'},
+    {label:'IRPF estatal',val:est,cls:'td-copper',tag:'<span class="tag tag-copper">sobre este actúa ALTUM</span>',note:''},
+    {label:'IRPF autonómico',val:aut,cls:'',tag:'',note:''},
+  ];
+  document.getElementById('brkbody').innerHTML=rows.map((r,i)=>`
+    <tr${r.cls==='td-copper'?' class="highlight"':''}>
+      <td class="td-label">${r.label}${r.tag}${r.note?'<span style="color:#aaa;font-size:11px;font-weight:400"> ('+r.note+')</span>':''}</td>
+      <td class="${r.cls||'td-strong'}">${r.label.startsWith('Neto')?'+':'-'} ${euro(r.val)}</td>
+      <td style="color:#aaa;font-size:12px">${pct(r.val,b)}</td>
+    </tr>`).join('');
+}
+
+function estatal(b) {
+  const ss=b*.0635, net=b-ss;
+  const red=net<=13115?7565:net<=16825?2000+5565*(16825-net)/3710:2000;
+  const base=Math.max(0,net-red);
+  function T(x){if(x<=0)return 0;let t=Math.min(x,12450)*.095;if(x>12450)t+=Math.min(x-12450,7750)*.12;if(x>20200)t+=Math.min(x-20200,15000)*.15;if(x>35200)t+=Math.min(x-35200,24800)*.185;if(x>60000)t+=Math.min(x-60000,240000)*.225;if(x>300000)t+=(x-300000)*.245;return t;}
+  return Math.max(0,Math.round(T(base)-T(5550)));
+}
+
+function euro(n){return new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);}
+function fmtI(n){return new Intl.NumberFormat('es-ES',{maximumFractionDigits:0}).format(n);}
+function parseI(s){s=s.replace(/[€\s]/g,'').trim();s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0;}
+
+function set(v){
+  cur=v;
+  document.getElementById('inp').value=fmtI(v);
+  document.querySelectorAll('.qbtn').forEach((b,i)=>b.classList.toggle('on',QVALS[i]===v));
+  render(v);
+}
+
+function onType(){
+  const v=parseI(document.getElementById('inp').value);
+  if(v>0&&v<=2000000){cur=v;document.querySelectorAll('.qbtn').forEach((b,i)=>b.classList.toggle('on',QVALS[i]===v));render(v);}
+}
+function onBlur(){if(cur>0)document.getElementById('inp').value=fmtI(cur);}
+
+function roundDown500(n){ return Math.floor(n/500)*500; }
+
+function render(b){
+  const cuota=estatal(b);
+  const inv=Math.min(cuota*2,100000);
+  const ded=Math.min(inv*.5,cuota);
+  const invRec=roundDown500(inv);
+
+  document.getElementById('rtitle').textContent='Con un sueldo de '+euro(b);
+  renderBreakdown(b);
+
+  document.getElementById('rgrid').innerHTML=`
+    <div class="ri">
+      <div class="ri-lbl">Inversión máxima desgravable estimada</div>
+      <div class="ri-val" style="color:#fff">${euro(inv)}</div>
+    <div class="ri-sub" style="color:#C4873A;">Recomendada: ${euro(invRec)}</div>
+    </div>
+    <div class="ri">
+      <div class="ri-lbl">Deducción potencial en tu Renta</div>
+      <div class="ri-val" style="color:#6EE7A0">${euro(ded)}</div>
+      <div class="ri-sub">estimación orientativa</div>
+    </div>`;
+
+  document.getElementById('rbar').innerHTML=
+    `Máximo desgravable estimado este año: <b>${euro(inv)}</b> &nbsp;·&nbsp; Deducción potencial en tu Renta: <b>${euro(ded)}</b>`;
+
+  const w=document.getElementById('rwarn');
+  if(inv>=100000){w.style.display='block';w.textContent='⚡ Con tu nivel de ingresos puedes aprovechar el máximo legal: 100.000 € → 50.000 € de deducción.';}
+  else w.style.display='none';
+}
+
+function tog(q){
+  q.classList.toggle('open');
+  q.nextElementSibling.classList.toggle('open');
+}
+
+set(60000);
+</script>
+
+
+
+
+
+<script>
+function go(id){var e=document.getElementById(id);if(!e)return;var y=e.getBoundingClientRect().top+window.pageYOffset-46;window.scrollTo({top:y,behavior:"smooth"});}
+</script>
+</body></html>
